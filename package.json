@@ -1,0 +1,11 @@
+{
+  "name": "code-connect",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev:vite": "pnpm --filter vite-app dev",
+    "build:vite": "pnpm --filter vite-app build",
+    "dev:nest": "pnpm --filter nest-app start:dev",
+    "build:nest": "pnpm --filter nest-app build"
+  }
+}
