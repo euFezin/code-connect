@@ -16,6 +16,9 @@ export function AuthLayout({ bannerSrc, bannerAlt, cardClassName = '', children 
             className="absolute inset-0 h-full w-full object-cover"
             src={bannerSrc}
             alt={bannerAlt}
+            width={407}
+            height={683}
+            fetchPriority="high"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/10" />
           <div className="absolute inset-x-0 bottom-7 text-center text-2xl font-semibold leading-6 tracking-wide text-zinc-100 drop-shadow-lg">

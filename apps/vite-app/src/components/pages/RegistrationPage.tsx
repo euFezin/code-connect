@@ -12,7 +12,7 @@ type RegistrationPageProps = { onSubmit?: (event: FormEvent<HTMLFormElement>) =>
 
 export function RegistrationPage({ onSubmit }: RegistrationPageProps) {
   return (
-    <AuthLayout bannerSrc="/IMG2_Desktop.png" bannerAlt="Profissional trabalhando diante de telas digitais">
+    <AuthLayout bannerSrc="/IMG2_Desktop.jpg" bannerAlt="Profissional trabalhando diante de telas digitais">
       <AuthForm
         title="Cadastro"
         description="Olá! Preencha seus dados."

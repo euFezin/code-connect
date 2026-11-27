@@ -31,6 +31,18 @@
 $ pnpm install
 ```
 
+## API de autenticação
+
+A documentação interativa do OpenAPI fica em `http://localhost:3000/api/docs`.
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `POST` | `/users` | Cadastra nome, email e senha; retorna o usuário sem credenciais. |
+| `POST` | `/auth/login` | Valida email e senha e retorna um JWT Bearer com validade de uma hora. |
+| `GET` | `/users/me` | Retorna o usuário autenticado; requer `Authorization: Bearer <token>`. |
+
+Os usuários e hashes de senha são mantidos em memória e se perdem ao reiniciar o processo. Para desenvolvimento, a aplicação usa um segredo JWT local se `JWT_SECRET` não estiver definido. Em produção, `JWT_SECRET` é obrigatório. Copie `.env.example` para `.env` e defina um segredo aleatório antes de iniciar.
+
 ## Compile and run the project
 
 ```bash

@@ -26,7 +26,7 @@ type LoginPageProps = {
 export function LoginPage({ onSubmit }: LoginPageProps) {
   return (
     <AuthLayout
-      bannerSrc="/IMG2_Desktop.png"
+      bannerSrc="/IMG2_Desktop.jpg"
       bannerAlt="Profissional trabalhando em uma interface digital"
     >
       <AuthForm
