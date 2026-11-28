@@ -3,6 +3,7 @@ import { Transform } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
+  Matches,
   IsOptional,
   IsString,
   IsUrl,
@@ -33,6 +34,16 @@ export class CreatePostDto {
   @IsUrl({ require_protocol: true })
   @MaxLength(2048)
   thumbnailUrl?: string | null;
+
+  @ApiPropertyOptional({
+    description: 'Imagem anexada em data URL, armazenada apenas na memória',
+    example: 'data:image/png;base64,iVBORw0KGgo=',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1_400_000)
+  @Matches(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/)
+  thumbnailData?: string;
 
   @ApiPropertyOptional({ type: [String], example: ['React', 'Acessibilidade'] })
   @IsOptional()

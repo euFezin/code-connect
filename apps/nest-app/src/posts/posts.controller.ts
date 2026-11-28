@@ -48,6 +48,16 @@ export class PostsController {
     return this.posts.findAll(query, viewer);
   }
 
+  @Get('mine')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Lista posts do usuário autenticado' })
+  @ApiOkResponse({ type: PostResponseDto, isArray: true })
+  @ApiUnauthorizedResponse({ description: 'É necessário entrar para ver o perfil' })
+  findMine(@CurrentUser() user: AuthenticatedUser): Promise<PostResponseDto[]> {
+    return this.posts.findByAuthor(user.userId);
+  }
+
   @Get(':id')
   @UseGuards(OptionalJwtAuthGuard)
   @ApiOkResponse({ type: PostResponseDto, description: 'Post com comentários' })

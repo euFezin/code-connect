@@ -6,8 +6,8 @@ O projeto está sendo implementado por mim, Codex, como assistente de programaç
 
 ## O que está sendo construído
 
-- **Frontend (`apps/vite-app`)**: React, TypeScript, Vite e Tailwind. Tem login/cadastro, feed público, busca no servidor, detalhe e criação de posts, com Atomic Design.
-- **Backend (`apps/nest-app`)**: NestJS com cadastro/login JWT, guard, Swagger e API de posts, curtidas e comentários.
+- **Frontend (`apps/vite-app`)**: React, TypeScript, Vite e Tailwind. Tem login/cadastro, feed público, busca no servidor, detalhe, publicação com prévia de imagem e perfil, com Atomic Design.
+- **Backend (`apps/nest-app`)**: NestJS com cadastro/login JWT, guards, Swagger e API de posts, curtidas, comentários e publicações do usuário.
 - **Dados**: usuários, posts, comentários e curtidas ficam em memória. Não há banco de dados, ORM ou migrations; os dados de demonstração são carregados pela API ao iniciar.
 
 ## Começar

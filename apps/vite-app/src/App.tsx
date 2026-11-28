@@ -5,6 +5,7 @@ import { CreatePostPage } from './components/pages/CreatePostPage'
 import { FeedPage } from './components/pages/FeedPage'
 import { LoginPage } from './components/pages/LoginPage'
 import { PostDetailPage } from './components/pages/PostDetailPage'
+import { ProfilePage } from './components/pages/ProfilePage'
 import { RegistrationPage } from './components/pages/RegistrationPage'
 
 function AppRoutes() {
@@ -40,6 +41,7 @@ function AppRoutes() {
   if (path === '/feed') return <FeedPage />
   if (path === '/cadastro') return <RegistrationPage onSubmit={handleRegister} error={authError} />
   if (path === '/posts/new') return <CreatePostPage />
+  if (path === '/perfil') return <ProfilePage />
   const postMatch = path.match(/^\/posts\/([^/]+)$/)
   if (postMatch) return <PostDetailPage postId={decodeURIComponent(postMatch[1])} />
   return <LoginPage onSubmit={handleLogin} error={authError} />

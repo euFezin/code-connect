@@ -52,4 +52,10 @@ Atomic Design organiza `TextField` como átomo, campos configurados como molécu
 
 O teste e2e percorre cadastro/login; testes do serviço cobrem leitura e curtida; testes React cobrem componentes e axe. jsdom não substitui testes de teclado, leitor de tela ou contraste no navegador.
 
+## Publicação e prévia de arquivo
+
+`PostImageUploader` cuida da interação de escolher/remover arquivo e gera uma URL temporária com `URL.createObjectURL` para a prévia. O componente revoga essa URL no cleanup para liberar o recurso do navegador. Antes do envio, `CreatePostPage` lê o arquivo como Data URL e envia no JSON; o DTO valida tipo e tamanho e o backend associa essa string ao post em memória. Isso simplifica o protótipo sem criar serviço de arquivos, mas aumenta o tamanho do JSON e os dados desaparecem quando a API reinicia.
+
+A página de perfil solicita `GET /posts/mine`, que exige JWT. A rota específica é declarada antes de `GET /posts/:id`, para que `mine` não seja interpretado como identificador de post. A criação também é protegida no backend: o redirecionamento do frontend melhora a navegação, enquanto o guard é a barreira real de autorização.
+
 Não há IA dentro do produto. Para usar um assistente de programação como ferramenta de aprendizagem, peça explicações ancoradas em arquivos reais e separe estado atual de proposta. Exemplo: “Rastreie `GET /posts?search` do controller até `PostsService`; explique como os termos são normalizados e comparados, sem alterar arquivos.” Revise mudanças sugeridas e rode verificações relevantes.

@@ -10,6 +10,8 @@ Este inventário descreve o código existente. Veja [ARCHITECTURE.md](./ARCHITEC
 - Falhas de conexão são exibidas como uma mensagem de serviço indisponível; erros ao curtir e comentar também são tratados sem rejeições não capturadas.
 - Feed público, ordenação recentes/antigos e busca enviada ao backend após debounce. Não há filtragem full-text no cliente.
 - Visitantes podem ler posts/comentários. Curtidas ficam desabilitadas e formulários de comentário/publicação só aparecem para sessão autenticada.
+- Página `/posts/new` para publicação autenticada, com tags, validação de imagem, prévia local, nome e exclusão do arquivo. Após criar, abre o detalhe; a publicação também aparece em `/perfil` via `GET /posts/mine`.
+- Thumbnail de upload (PNG/JPG/WebP, até 1 MB) é enviada como Data URL JSON e guardada no processo em memória. O parser JSON aceita corpo de até 2 MB. Não há armazenamento em disco ou banco.
 - Thumbnail ausente ou que falha ao carregar vira um placeholder ilustrado local.
 - OAuth social não está implementado. As âncoras Github/Google continuam sem fluxo de autenticação.
 
@@ -22,6 +24,7 @@ Este inventário descreve o código existente. Veja [ARCHITECTURE.md](./ARCHITEC
 | `GET /users/me` | JWT obrigatório; retorna perfil da sessão em memória. |
 | `GET /posts?search=&sort=recent` | Leitura pública com busca full-text no servidor e ordenação `recent`/`oldest`. |
 | `GET /posts/:id` | Leitura pública do post e comentários. |
+| `GET /posts/mine` | JWT obrigatório; lista as publicações do usuário autenticado. |
 | `POST /posts` | Publica post com sessão JWT. Thumbnail é opcional. |
 | `POST /posts/:id/likes` | Curte autenticado; chave composta mantém uma curtida por usuário/post. |
 | `DELETE /posts/:id/likes` | Remove a curtida autenticada. |

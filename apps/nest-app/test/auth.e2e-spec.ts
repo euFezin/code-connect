@@ -6,6 +6,7 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AuthModule } from '../src/auth/auth.module.js';
 import { UsersModule } from '../src/users/users.module.js';
+import { PostsModule } from '../src/posts/posts.module.js';
 
 describe('User authentication (e2e)', () => {
   let app: INestApplication<App>;
@@ -16,6 +17,7 @@ describe('User authentication (e2e)', () => {
         ConfigModule.forRoot({ isGlobal: true }),
         UsersModule,
         AuthModule,
+        PostsModule,
       ],
     }).compile();
 
@@ -75,5 +77,48 @@ describe('User authentication (e2e)', () => {
     await request(app.getHttpServer()).post('/users').send(account).expect(201);
     await request(app.getHttpServer()).post('/users').send(account).expect(409);
     await request(app.getHttpServer()).get('/users/me').expect(401);
+  });
+
+  it('requires authentication to publish and lists a user’s post on their profile', async () => {
+    await request(app.getHttpServer())
+      .post('/posts')
+      .send({ title: 'Post sem login', content: 'Deve ser bloqueado' })
+      .expect(401);
+    await request(app.getHttpServer()).get('/posts/mine').expect(401);
+
+    const account = {
+      name: 'Ada Lovelace',
+      email: 'ada@example.com',
+      password: 'secure-password-123',
+    };
+    await request(app.getHttpServer()).post('/users').send(account).expect(201);
+    const login = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ email: account.email, password: account.password })
+      .expect(200);
+    const authorization = `Bearer ${login.body.accessToken}`;
+
+    const published = await request(app.getHttpServer())
+      .post('/posts')
+      .set('Authorization', authorization)
+      .send({
+        title: 'Projeto da Ada',
+        content: 'Publicação protegida',
+        tags: ['React'],
+        thumbnailData: 'data:image/png;base64,iVBORw0KGgo=',
+      })
+      .expect(201);
+
+    expect(published.body).toMatchObject({
+      title: 'Projeto da Ada',
+      thumbnailUrl: 'data:image/png;base64,iVBORw0KGgo=',
+      authorName: 'Ada Lovelace',
+    });
+
+    const profile = await request(app.getHttpServer())
+      .get('/posts/mine')
+      .set('Authorization', authorization)
+      .expect(200);
+    expect(profile.body).toEqual([expect.objectContaining({ id: published.body.id })]);
   });
 });

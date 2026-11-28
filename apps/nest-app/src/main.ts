@@ -1,13 +1,15 @@
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule, ObserveInstrument } from './app.module.js';
 import { getCorsOptions } from './cors.config.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     instrument: ObserveInstrument,
   });
+  app.useBodyParser('json', { limit: '2mb' });
   app.enableCors(getCorsOptions(process.env.FRONTEND_ORIGIN));
   app.useGlobalPipes(
     new ValidationPipe({

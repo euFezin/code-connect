@@ -59,6 +59,13 @@ export class PostsService {
     return this.toResponse(post, viewer, true);
   }
 
+  async findByAuthor(authorId: string): Promise<PostResponseDto[]> {
+    return [...this.posts.values()]
+      .filter((post) => post.authorId === authorId)
+      .sort((left, right) => right.createdAt.getTime() - left.createdAt.getTime())
+      .map((post) => this.toResponse(post));
+  }
+
   async create(
     input: CreatePostDto,
     author: AuthenticatedUser,
@@ -67,7 +74,7 @@ export class PostsService {
       id: randomUUID(),
       title: input.title,
       content: input.content,
-      thumbnailUrl: input.thumbnailUrl ?? null,
+      thumbnailUrl: input.thumbnailData ?? input.thumbnailUrl ?? null,
       tags: (input.tags ?? []).map((tag) => tag.trim()).filter(Boolean),
       authorId: author.userId,
       authorName: author.name,

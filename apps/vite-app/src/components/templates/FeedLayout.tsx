@@ -12,7 +12,11 @@ export function FeedLayout({ children }: FeedLayoutProps) {
           <a href="/feed" className="mb-12 text-center text-xl font-bold leading-5"><span className="text-[#75f98a]">◉</span> code<br />connect</a>
           {user && <a href="/posts/new" className="mb-7 rounded-lg border border-[#75f98a] px-3 py-3 text-center text-[#75f98a] hover:bg-[#75f98a]/10">Publicar</a>}
           <a href="/feed" className="rounded-lg px-3 py-3 text-center hover:bg-white/5">▤<br />Feed</a>
-          <span aria-disabled="true" className="cursor-not-allowed rounded-lg px-3 py-3 text-center text-zinc-600">●<br />Perfil</span>
+          {user ? (
+            <a href="/perfil" className="rounded-lg px-3 py-3 text-center hover:bg-white/5">●<br />Perfil</a>
+          ) : (
+            <span aria-disabled="true" className="cursor-not-allowed rounded-lg px-3 py-3 text-center text-zinc-600">●<br />Perfil</span>
+          )}
           <span aria-disabled="true" className="cursor-not-allowed rounded-lg px-3 py-3 text-center text-zinc-600">ⓘ<br />Sobre nós</span>
           <div className="mt-auto border-t border-white/10 pt-4 text-center text-sm">
             {user ? <button className="w-full rounded px-3 py-2 text-zinc-300 hover:bg-white/5" onClick={logout}>Sair</button> : <a className="block rounded px-3 py-2 text-zinc-300 hover:bg-white/5" href="/login">Login</a>}

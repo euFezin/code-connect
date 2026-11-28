@@ -40,8 +40,14 @@ describe('PostsService', () => {
 
   it('creates a post in memory with its author and empty interactions', async () => {
     const service = new PostsService();
+    const thumbnailData = 'data:image/png;base64,iVBORw0KGgo=';
     const post = await service.create(
-      { title: 'Novo post', content: 'Conteúdo', tags: ['React'] },
+      {
+        title: 'Novo post',
+        content: 'Conteúdo',
+        tags: ['React'],
+        thumbnailData,
+      },
       author,
     );
 
@@ -50,10 +56,18 @@ describe('PostsService', () => {
       authorId: author.userId,
       authorName: author.name,
       tags: ['React'],
+      thumbnailUrl: thumbnailData,
       likesCount: 0,
       commentsCount: 0,
       comments: [],
     });
+    expect(await service.findByAuthor(author.userId)).toEqual([
+      expect.objectContaining({
+        id: post.id,
+        title: 'Novo post',
+        thumbnailUrl: thumbnailData,
+      }),
+    ]);
   });
 
   it('rejects an unknown post', async () => {
