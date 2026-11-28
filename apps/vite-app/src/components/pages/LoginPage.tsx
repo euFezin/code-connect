@@ -4,11 +4,11 @@ import { AuthLayout } from '../templates/AuthLayout'
 
 const loginFields = [
   {
-    id: 'identifier',
-    label: 'Email ou usuário',
-    type: 'text' as const,
-    placeholder: 'usuario123',
-    autoComplete: 'username',
+    id: 'email',
+    label: 'Email',
+    type: 'email' as const,
+    placeholder: 'seu@email.com',
+    autoComplete: 'email',
   },
   {
     id: 'password',
@@ -21,9 +21,10 @@ const loginFields = [
 
 type LoginPageProps = {
   onSubmit?: (event: FormEvent<HTMLFormElement>) => void
+  error?: string
 }
 
-export function LoginPage({ onSubmit }: LoginPageProps) {
+export function LoginPage({ onSubmit, error }: LoginPageProps) {
   return (
     <AuthLayout
       bannerSrc="/IMG2_Desktop.jpg"
@@ -35,6 +36,7 @@ export function LoginPage({ onSubmit }: LoginPageProps) {
         fields={loginFields}
         submitLabel="Login"
         onSubmit={onSubmit}
+        error={error}
         showLoginOptions
       >
         <p className="text-sm text-zinc-200">Ainda não tem conta?</p>

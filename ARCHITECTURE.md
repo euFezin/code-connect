@@ -2,13 +2,13 @@
 
 ## Visão geral
 
-O repositório é um monorepo pnpm com dois projetos independentes: frontend React/Vite e API NestJS. Cada app tem seu próprio `package.json`; `pnpm-workspace.yaml` inclui `apps/*`. Os scripts da raiz (`pnpm dev:vite`, `pnpm build:vite`, `pnpm dev:nest`, `pnpm build:nest`) encaminham comandos para cada app.
+O repositório é um monorepo pnpm com frontend React/Vite e API NestJS. Cada app tem `package.json` próprio; `pnpm-workspace.yaml` inclui `apps/*`. A raiz oferece `pnpm dev` para iniciar os dois apps em paralelo, além de `pnpm dev:vite`, `pnpm dev:nest`, `pnpm build:vite` e `pnpm build:nest`.
 
 ```text
 code-connect/
 ├── apps/
-│   ├── vite-app/       # React, TypeScript, Tailwind
-│   └── nest-app/       # módulos HTTP, autenticação e Swagger
+│   ├── vite-app/       # React, TypeScript, Tailwind, Vitest
+│   └── nest-app/       # NestJS, API e armazenamento em memória
 ├── ARCHITECTURE.md
 ├── IMPLEMENTATION.md
 └── LEARNING.md
@@ -16,29 +16,35 @@ code-connect/
 
 ## Frontend
 
-`apps/vite-app/src/App.tsx` escolhe `LoginPage` ou `RegistrationPage` olhando `window.location.pathname`: `/cadastro` abre cadastro; os demais caminhos abrem login. As páginas reaproveitam `AuthLayout` e `AuthForm`; a página fornece textos e uma lista de campos, enquanto o template recebe o banner. Os elementos visuais estão organizados em `components/atoms`, `molecules`, `organisms`, `templates` e `pages`.
+`apps/vite-app/src/App.tsx` escolhe páginas com `window.location.pathname`: `/cadastro`, `/feed`, `/posts/new` e `/posts/:id`; a raiz e `/login` exibem login. Não há React Router. Login/cadastro compartilham `AuthLayout` e `AuthForm`. Feed, detalhe e publicação compartilham `FeedLayout`; cartões de post e thumbnails também são reutilizados.
 
-Tailwind CSS é processado pelo plugin `@tailwindcss/vite`, configurado em `vite.config.ts`; `src/index.css` importa Tailwind. Os assets públicos — banner e ícones sociais — são servidos diretamente de `public/`.
+Componentes seguem Atomic Design em `src/components/{atoms,molecules,organisms,templates,pages}`. Tailwind é processado por `@tailwindcss/vite`. `SessionProvider` lê o JWT no `localStorage`, valida a sessão em `/users/me` e expõe login, cadastro e logout. `src/lib/api.ts` centraliza `fetch`, URL do servidor e cabeçalho Bearer.
 
 ## Backend
 
-`apps/nest-app/src/main.ts` cria a aplicação, ativa o `ValidationPipe` global e monta Swagger em `/api/docs`. `AppModule` importa `ConfigModule`, `UsersModule` e `AuthModule` (além do módulo de observabilidade já presente no starter).
+`src/main.ts` configura CORS, `ValidationPipe` global e Swagger em `/api/docs`. `AppModule` importa módulos de usuário, autenticação e feed, além do módulo de observabilidade. Todos os dados são mantidos em memória pelo processo NestJS; não há conexão com banco ou ORM.
 
 ```mermaid
 flowchart LR
-  Client[Cliente HTTP] --> UsersController[UsersController]
-  Client --> AuthController[AuthController]
-  UsersController --> UsersService[UsersService: array em memória]
-  AuthController --> AuthService[AuthService]
-  AuthService --> UsersService
-  AuthService --> JwtService[JwtService]
-  Client -->|Bearer JWT| JwtAuthGuard[JwtAuthGuard]
-  JwtAuthGuard --> JwtStrategy[JwtStrategy / Passport]
-  JwtStrategy --> UsersController
+  Browser[Frontend] -->|fetch| Users[UsersController]
+  Browser -->|fetch| Auth[AuthController]
+  Browser -->|feed e busca| Posts[PostsController]
+  Users --> UsersService[UsersService em memória]
+  Auth --> AuthService[AuthService]
+  Auth --> UsersService
+  AuthService --> JWT[JwtService]
+  Posts --> PostService[PostsService]
+  PostService --> Memory[Map de posts, comentários e curtidas]
+  Browser -->|Bearer JWT| Guard[JwtAuthGuard / Passport]
+  Guard --> Strategy[JwtStrategy]
 ```
 
-As rotas são `POST /users` (cadastro), `POST /auth/login` (token) e `GET /users/me` (rota protegida). A estratégia valida o Bearer JWT e coloca `{ userId, email }` em `request.user`; `@CurrentUser()` extrai essa informação para o controller. `UsersService` é a única fonte de usuários e guarda registros apenas durante a vida do processo.
+`POST /users`, `POST /auth/login` e `GET /users/me` implementam identidade. A estratégia JWT anexa `{ userId, email, name }` a `request.user`; `@CurrentUser()` extrai o usuário autenticado.
 
-## Estado da comunicação entre apps
+`PostsModule` contém `PostsController` e `PostsService`. O serviço mantém posts em um `Map`; cada post contém comentários e um `Set` de IDs de usuários que curtiram. Um seed em `src/posts/posts.seed.ts` cria seis posts de demonstração quando o serviço inicia. Usuários e posts são independentes e guardam apenas o ID/nome do autor como snapshot.
 
-O frontend e o backend ainda não estão conectados. Os formulários previnem o envio padrão no `App.tsx`; não há chamadas `fetch`/Axios, armazenamento de token ou tratamento de sessão. Os links `/auth/github` e `/auth/google` são apenas links de interface; não há endpoints OAuth. A API está disponível separadamente na porta 3000 por padrão, e o Vite usa a porta 5173 por padrão. Também não há configuração CORS explícita no bootstrap atual.
+## Comunicação e permissões
+
+O frontend chama a API via `fetch`; `VITE_API_URL` configura a base (padrão `http://localhost:3000`). Falhas de transporte são convertidas em uma mensagem em português orientando a verificar backend, URL e CORS; cancelamentos de busca são preservados. Feed, busca, detalhes e leitura de comentários são públicos. Publicar, curtir e comentar enviam o token JWT. A API protege as operações com `JwtAuthGuard`; o menu mostra Login ou Sair conforme a sessão. CORS lê uma lista de origens separadas por vírgula de `FRONTEND_ORIGIN`; por padrão permite localhost e 127.0.0.1 nas portas `5173` e `5174`.
+
+Os links de login social ainda são apenas visuais; OAuth não foi implementado. Reiniciar a API apaga usuários, posts, comentários e curtidas. O seed restaura somente os posts mockados na próxima inicialização.

@@ -1,53 +1,55 @@
 # Aprendendo com o Code Connect
 
-Este guia explica decisões que aparecem no código atual. O produto ainda não contém integração com um serviço de IA; a seção final descreve como usar um assistente de código para estudar este repositório sem confundir isso com uma funcionalidade do app.
+Este guia explica conceitos aplicados no código atual. O produto ainda não integra um serviço de IA; a seção final sugere como usar um assistente de código para estudar o repositório.
 
-## Módulos NestJS e injeção de dependências
+## Módulos NestJS e injeção
 
-No Nest, um módulo agrupa controllers (HTTP), providers (regras de negócio) e dependências importadas. `UsersModule` declara `UsersController` e `UsersService`, e exporta o serviço. `AuthModule` importa `UsersModule`, então `AuthService` pode receber `UsersService` pelo construtor:
+Um módulo organiza controllers, providers e dependências. `UsersModule` declara `UsersController`/`UsersService` e exporta o serviço. `AuthModule` importa `UsersModule`, então `AuthService` recebe dependências pelo construtor:
 
 ```ts
 constructor(private readonly users: UsersService, private readonly jwt: JwtService) {}
 ```
 
-O Nest cria e injeta essas instâncias. Isso mantém as rotas HTTP (`auth.controller.ts`, `users.controller.ts`) separadas das operações de usuário e login.
+O Nest cria esses providers e os injeta. Controllers traduzem HTTP em chamadas de serviço; serviços concentram as regras.
 
 ## DTOs, validação e Swagger
 
-DTO é uma classe que define o formato dos dados que entram ou saem da API. `RegisterUserDto` declara `name`, `email` e `password`; decoradores de `class-validator` rejeitam emails inválidos e senhas menores que oito caracteres. `@Transform` normaliza email para minúsculas antes da validação. `ValidationPipe` global aplica essas regras, remove a necessidade de validação manual em cada rota e, com `forbidNonWhitelisted`, rejeita campos que o DTO não conhece.
+DTO é uma classe que dá forma a uma entrada/saída. `RegisterUserDto` define nome, email e senha. Decoradores de `class-validator` validam campos; `@Transform` normaliza email/nome. O `ValidationPipe` global transforma e valida o corpo, remove campos não permitidos e rejeita propriedades desconhecidas. Isso reduz a chance de um campo arbitrário alcançar a regra de negócio.
 
-`@ApiProperty()` descreve os campos para OpenAPI, enquanto `@ApiCreatedResponse()` e `@ApiOkResponse()` descrevem respostas de endpoint. `SwaggerModule` publica o documento e a interface em `/api/docs`. `writeOnly: true` indica que senha é entrada, não campo de resposta.
+`@ApiProperty()` descreve propriedades no OpenAPI; `@ApiCreatedResponse()` e `@ApiOkResponse()` documentam respostas. `SwaggerModule` publica a UI em `/api/docs`. `writeOnly` marca senha como entrada que não deve ser exibida como saída.
 
-## Cadastro e armazenamento da senha
+## Cadastro, hash e identidade em memória
 
-`POST /users` chama `UsersService.create()`. O serviço verifica email duplicado, limita a senha a 72 bytes UTF-8 (limite do bcrypt), calcula `hash(password, 12)` e só então guarda o registro no array. A resposta é construída por `toResponse()`, que seleciona somente `id`, `name` e `email`.
+`POST /users` chama `UsersService.create()`, verifica email, limita a senha ao tamanho suportado pelo bcrypt, calcula `hash(password, 12)` e guarda o registro num array. `toResponse()` monta uma resposta pública sem senha/hash. No login, `compare()` verifica a senha contra o hash. Não existe driver de banco no projeto.
 
-Hash é diferente de criptografia reversível: a senha original não pode ser recuperada do valor guardado. No login, `compare()` compara a senha recebida com o hash. O array torna o exemplo fácil de executar sem banco, mas desaparece quando o processo Nest reinicia.
+Hash não é criptografia reversível: não há método para recuperar a senha original. O array é didático, mas perde os usuários ao reiniciar o processo. Isso também significa que o feed não tem FK para usuários; guarda UUID/nome do autor como snapshot.
 
-## Login, JWT e Auth Guard
+## JWT, Passport e Auth Guard
 
-Em `POST /auth/login`, `AuthService` busca o email e compara a senha. Para credenciais válidas, `JwtService` assina um payload contendo `sub` (id do usuário) e `email`; o segredo e o prazo de uma hora são configurados em `AuthModule`. A resposta contém o token e seu tipo:
+`POST /auth/login` busca usuário e compara hash. Em sucesso, `JwtService` assina um token com `sub` (id), email e nome; ele expira em uma hora. O frontend o envia como `Authorization: Bearer <token>`.
 
-```json
-{ "accessToken": "<jwt>", "tokenType": "Bearer", "expiresIn": 3600 }
-```
+`JwtStrategy` extrai o Bearer, verifica assinatura/expiração e retorna `{ userId, email, name }`. Passport coloca esse objeto em `request.user`. `JwtAuthGuard extends AuthGuard('jwt')` protege publicar, curtir, comentar e `/users/me`. `OptionalJwtAuthGuard` permite ler feed sem token, mas enriquece `likedByMe` quando há uma sessão válida.
 
-O cliente enviaria esse token no cabeçalho `Authorization: Bearer <jwt>`. A `JwtStrategy` extrai e verifica assinatura/expiração. `JwtAuthGuard extends AuthGuard('jwt')` aplica essa estratégia à rota `GET /users/me`. Após a validação, Passport anexa o retorno de `validate()` em `request.user`; o decorador `@CurrentUser()` lê esse valor e o controller busca o perfil público pelo id.
+## Armazenamento em memória e seed
 
-## Armazenamento e configuração
+`PostsService` possui um `Map<string, StoredPost>` criado quando o provider singleton é instanciado pelo Nest. Cada item contém dados do autor, um `Set` de IDs de usuários que curtiram e uma lista de comentários. `Set.add()` torna a curtida idempotente para o mesmo usuário. Como a estrutura vive só na memória do processo, reiniciar a API limpa as contas e interações.
 
-`ConfigModule` lê variáveis de ambiente; `JWT_SECRET` sobrescreve o segredo local de desenvolvimento. O bootstrap exige a variável em `NODE_ENV=production`. Para experimentar localmente, copie `apps/nest-app/.env.example` para `.env` e substitua o valor. Não use o fallback de desenvolvimento em ambientes publicados.
+`posts.seed.ts` contém seis publicações iniciais, incluindo exemplos sem thumbnail. O serviço copia esses dados para o Map na inicialização, por isso cada novo processo começa com o feed de demonstração. Não há migration nem passo separado de seed.
 
-Como o array e o segredo de desenvolvimento não são um sistema de identidade completo, esta implementação serve como base didática. Não há recuperação de senha, refresh tokens, limitação de tentativas ou armazenamento persistente.
+## Full-text search
 
-## Atomic Design no frontend
+`GET /posts?search=React` é filtrado pelo serviço do backend. Antes de comparar, ele converte caracteres acentuados para sua forma base e ignora caixa; todos os termos digitados precisam aparecer no texto combinado de título, conteúdo e tags. É uma busca simples em memória, sem índice ou stemming linguístico. O frontend apenas envia o termo.
 
-As páginas definem configuração e composição. `TextField` é um átomo; `CredentialsFields` e `LoginOptions` são moléculas; `AuthForm` é um organismo; `AuthLayout` é um template; `LoginPage` e `RegistrationPage` são páginas. Por exemplo, a página de cadastro passa três campos para o organismo, sem precisar criar outro layout. Isso centraliza aparência e comportamento comum.
+## Frontend: sessão, layouts e placeholder
 
-`App.tsx` olha `window.location.pathname` para escolher uma página. O submit atual apenas chama `preventDefault()`; nenhuma chamada HTTP liga esses formulários à API ainda. Portanto, os exemplos do fluxo JWT acima descrevem a API existente, não uma integração já feita pelo frontend.
+`SessionProvider` mantém token e perfil compartilhados via Context. Ao iniciar, chama `/users/me`; `apiRequest` adiciona o Bearer às solicitações seguintes. Logout apaga o token e o perfil. O token é armazenado em `localStorage`, uma decisão simples para este protótipo, com risco de exposição se houver XSS.
 
-## Testes e colaboração com assistentes de código
+Quando `fetch` rejeita por indisponibilidade de rede/API, `apiRequest` mantém o cancelamento `AbortError` intacto (usado ao trocar busca) e transforma falhas reais numa mensagem útil para quem está usando a tela. O CORS do Nest usa uma allowlist: em desenvolvimento, aceita as duas portas usuais do Vite; `FRONTEND_ORIGIN` permite definir origens específicas, separadas por vírgula. A API não depende de Docker ou outro serviço para iniciar.
 
-O teste e2e em `apps/nest-app/test/auth.e2e-spec.ts` percorre cadastro, login e perfil protegido via HTTP. Na interface, `accessibility.test.tsx` roda axe nas duas páginas. Essa checagem automatizada não substitui teclado, leitor de tela nem avaliação de contraste em navegador real.
+Atomic Design organiza `TextField` como átomo, campos configurados como molécula, `AuthForm` como organismo e `AuthLayout` como template. No feed, `FeedLayout` é compartilhado pelas páginas e `PostThumbnail` troca para um placeholder quando `thumbnailUrl` é nula ou falha. A busca espera 300 ms após digitação antes de chamar o endpoint, reduzindo pedidos repetidos. `pnpm dev` inicia os dois servidores em paralelo; a API carrega seu seed em memória.
 
-Ao estudar ou pedir alterações a uma IA de programação, delimite o pedido pelos arquivos concretos, peça para rastrear a chamada do controller até o service e exija que a resposta diferencie código existente de proposta. Por exemplo: “Explique como `JwtAuthGuard` protege `GET /users/me`, seguindo os imports e métodos reais; depois indique quais arquivos seriam necessários para conectar o formulário ao endpoint, sem alterar o código.” Revise a proposta e execute os testes relevantes antes de considerar uma mudança concluída.
+## Testes e colaboração com IA
+
+O teste e2e percorre cadastro/login; testes do serviço cobrem leitura e curtida; testes React cobrem componentes e axe. jsdom não substitui testes de teclado, leitor de tela ou contraste no navegador.
+
+Não há IA dentro do produto. Para usar um assistente de programação como ferramenta de aprendizagem, peça explicações ancoradas em arquivos reais e separe estado atual de proposta. Exemplo: “Rastreie `GET /posts?search` do controller até `PostsService`; explique como os termos são normalizados e comparados, sem alterar arquivos.” Revise mudanças sugeridas e rode verificações relevantes.

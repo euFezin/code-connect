@@ -6,11 +6,11 @@ This pnpm workspace has two apps under `apps/`. `apps/vite-app/` is the React + 
 
 ## Build, Test, and Development Commands
 
-Run `pnpm install` at the root after cloning or changing dependencies. Root shortcuts: `pnpm dev:vite`, `pnpm build:vite`, `pnpm dev:nest`, and `pnpm build:nest`. Run API tests with `pnpm --filter nest-app test` and `pnpm --filter nest-app test:e2e`. Lint with `pnpm --filter <app> lint`.
+Run `pnpm install` at the root after cloning or changing dependencies. `pnpm dev` launches both apps without external services. Separate shortcuts: `pnpm dev:vite`, `pnpm dev:nest`, `pnpm build:vite`, and `pnpm build:nest`. Run API tests with `pnpm --filter nest-app test` and `pnpm --filter nest-app test:e2e`. Lint with `pnpm --filter <app> lint`.
 
 ## Frontend Standards
 
-Use Tailwind CSS for styling, preferring utility classes to one-off CSS rules. Build reusable atoms into focused molecules, organisms, templates, and pages. Every React component must have a test for its essential use, covering the primary render and important interaction or state. Name component tests `ComponentName.test.tsx`. Tailwind and frontend testing are not configured yet; add the tooling and runnable package scripts when implementing these standards.
+Use Tailwind CSS for styling, preferring utility classes to one-off CSS rules. Build reusable atoms into focused molecules, organisms, templates, and pages. Every React component must have a test for its essential use, covering the primary render and important interaction or state. Name component tests `ComponentName.test.tsx`. Tailwind, Vitest, Testing Library, and jest-axe are configured in the Vite app.
 
 ## Backend REST Standards
 

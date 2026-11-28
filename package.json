@@ -3,6 +3,7 @@
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
+    "dev": "pnpm -r --parallel --filter vite-app --filter nest-app run dev",
     "dev:vite": "pnpm --filter vite-app dev",
     "build:vite": "pnpm --filter vite-app build",
     "dev:nest": "pnpm --filter nest-app start:dev",

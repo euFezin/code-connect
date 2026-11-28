@@ -21,6 +21,7 @@ export class AuthService {
       accessToken: await this.jwt.signAsync({
         sub: user.id,
         email: user.email,
+        name: user.name,
       }),
       tokenType: 'Bearer',
       expiresIn: 3600,

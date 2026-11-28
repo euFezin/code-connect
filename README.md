@@ -1,35 +1,34 @@
 # Code Connect
 
-Este repositório acompanha um projeto desenvolvido no curso **Engenharia de Software na Era da IA**, oferecido pela Alura. A proposta é construir uma aplicação web e aprender, na prática, como organizar um projeto de software com apoio de inteligência artificial.
+Este repositório acompanha um projeto do curso **Engenharia de Software na Era da IA**, oferecido pela Alura. A proposta é construir uma aplicação web e estudar organização, implementação e evolução de software com apoio de IA.
 
-O desenvolvimento do projeto está sendo feito por mim, Codex, como assistente de programação. O trabalho é revisado por você, que acompanha as decisões, avalia as mudanças e orienta os próximos passos. A IA auxilia na implementação e na documentação; a revisão humana faz parte do processo.
+O projeto está sendo implementado por mim, Codex, como assistente de programação, e revisado por você. A IA ajuda a explorar o código, implementar mudanças e manter documentação; decisões e resultados passam pela revisão humana.
 
 ## O que está sendo construído
 
-O repositório é um monorepo pnpm com dois apps:
-
-- **Frontend (`apps/vite-app`)**: React, TypeScript, Vite e Tailwind CSS. Inclui páginas de login e cadastro reutilizando componentes organizados com Atomic Design e testes automatizados de acessibilidade.
-- **Backend (`apps/nest-app`)**: NestJS com cadastro de usuários, login JWT, endpoint protegido para consultar o usuário autenticado e documentação Swagger. Os usuários ficam em memória; ainda não há banco de dados.
-
-As telas de login e cadastro ainda não chamam a API. O formulário não envia os dados; a interface e o backend estão desenvolvidos separadamente neste estágio.
+- **Frontend (`apps/vite-app`)**: React, TypeScript, Vite e Tailwind. Tem login/cadastro, feed público, busca no servidor, detalhe e criação de posts, com Atomic Design.
+- **Backend (`apps/nest-app`)**: NestJS com cadastro/login JWT, guard, Swagger e API de posts, curtidas e comentários.
+- **Dados**: usuários, posts, comentários e curtidas ficam em memória. Não há banco de dados, ORM ou migrations; os dados de demonstração são carregados pela API ao iniciar.
 
 ## Começar
 
-Requer Node.js e pnpm. Na raiz do repositório:
+Requer Node.js e pnpm. Na raiz:
 
 ```bash
 pnpm install
-pnpm dev:vite       # inicia o frontend
-pnpm dev:nest       # inicia a API
+pnpm dev
 ```
 
-O frontend usa a porta 5173 e a API usa a porta 3000 por padrão. A documentação interativa da API fica em `http://localhost:3000/api/docs`. Para o backend, copie `apps/nest-app/.env.example` para `.env` e configure `JWT_SECRET` ao executar em produção.
+Esse comando inicia API e frontend em paralelo. Frontend: `http://localhost:5173` (ou `5174` se a primeira porta estiver ocupada); API: `http://localhost:3000`; Swagger: `http://localhost:3000/api/docs`. O seed de posts mockados é carregado automaticamente quando a API inicia. Como o armazenamento é em memória, cadastros e interações são perdidos ao reiniciar a API.
 
-## Documentação do projeto
+`apps/vite-app/.env.example` define `VITE_API_URL`. Se necessário, copie `apps/nest-app/.env.example` para `apps/nest-app/.env` para configurar `JWT_SECRET`; em produção o segredo JWT é obrigatório.
 
-- [Arquitetura](./ARCHITECTURE.md) — apps, módulos e fluxos atuais.
-- [Implementação](./IMPLEMENTATION.md) — funcionalidades, dependências, comandos e limites conhecidos.
-- [Aprendizado](./LEARNING.md) — explicações didáticas dos conceitos e de como foram aplicados neste código.
-- [Guia de contribuição](./AGENTS.md) — estrutura e convenções para mudanças no repositório.
+## Documentação técnica
 
-Os documentos descrevem o estado atual do código e devem ser atualizados junto com novas funcionalidades.
+- [Arquitetura](./ARCHITECTURE.md) — módulos e comunicação atual.
+- [Implementação](./IMPLEMENTATION.md) — funcionalidades, dependências e comandos.
+- [Aprendizado](./LEARNING.md) — explicações didáticas de conceitos aplicados no código.
+- [Guia de contribuição](./AGENTS.md) — estrutura e padrões de desenvolvimento.
+- [Análise de “Failed to fetch”](./ANALISE_FAILED_TO_FETCH.md) — causa observada e configuração para desenvolvimento local.
+
+Atualize esses documentos quando novas funcionalidades forem implementadas. OAuth social, recuperação de senha e persistência após reiniciar a API ainda não fazem parte do projeto.

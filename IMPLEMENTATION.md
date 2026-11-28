@@ -1,42 +1,54 @@
 # Implementação atual
 
-Este documento registra o comportamento encontrado no código. Para uma explicação passo a passo, consulte [LEARNING.md](./LEARNING.md); para módulos e fluxos, consulte [ARCHITECTURE.md](./ARCHITECTURE.md).
+Este inventário descreve o código existente. Veja [ARCHITECTURE.md](./ARCHITECTURE.md) para os módulos e [LEARNING.md](./LEARNING.md) para explicações dos conceitos.
 
 ## Frontend
 
-- Login em `/` e cadastro em `/cadastro`; `App.tsx` seleciona a página a partir do caminho atual, sem React Router.
-- As páginas compartilham `AuthLayout` e `AuthForm`. Campos são configurados por dados (`id`, `label`, `type`, `placeholder`, `autoComplete`), facilitando variações entre formulários.
-- Componentes React seguem Atomic Design e usam classes utilitárias Tailwind.
-- Assets sociais e banner ficam em `apps/vite-app/public/`. O banner principal foi convertido para `IMG2_Desktop.jpg` (aprox. 32 KB) e sua imagem declara dimensões e prioridade de busca.
-- Testes usam Vitest, Testing Library e jest-axe. `pnpm --filter vite-app test:a11y` verifica as telas de login e cadastro com regras WCAG 2.1 A/AA e confere `lang="pt-BR"`.
+- Rotas selecionadas por caminho em `App.tsx`: login `/`, cadastro `/cadastro`, feed `/feed`, criação `/posts/new`, detalhe `/posts/:id`.
+- Atomic Design com Tailwind. `AuthLayout` e `AuthForm` suportam formulários de login/cadastro; `FeedLayout` é compartilhado por feed, detalhe e criação; `PostCard` e `PostThumbnail` são reaproveitados.
+- `SessionProvider` mantém access token no `localStorage`, carrega `/users/me` e controla o menu Login/Sair. `apiRequest` anexa `Authorization: Bearer` quando há token.
+- Falhas de conexão são exibidas como uma mensagem de serviço indisponível; erros ao curtir e comentar também são tratados sem rejeições não capturadas.
+- Feed público, ordenação recentes/antigos e busca enviada ao backend após debounce. Não há filtragem full-text no cliente.
+- Visitantes podem ler posts/comentários. Curtidas ficam desabilitadas e formulários de comentário/publicação só aparecem para sessão autenticada.
+- Thumbnail ausente ou que falha ao carregar vira um placeholder ilustrado local.
+- OAuth social não está implementado. As âncoras Github/Google continuam sem fluxo de autenticação.
 
-**Limite atual:** os formulários não enviam dados à API. `App.tsx` chama `preventDefault()`. Os links sociais não implementam OAuth.
+## API e persistência
 
-## API NestJS
-
-| Método e rota | Resultado atual |
+| Método e rota | Comportamento |
 | --- | --- |
-| `POST /users` | Valida e cria usuário; responde `201` sem senha ou hash. Email duplicado gera `409`. |
-| `POST /auth/login` | Valida email/senha; responde `200` com `accessToken`, `tokenType` e `expiresIn` de 3600 segundos. Credenciais inválidas geram `401`. |
-| `GET /users/me` | Exige `Authorization: Bearer <JWT>`; retorna `id`, `name` e `email`. |
+| `POST /users` | Cadastro em memória; retorna perfil sem senha/hash; email duplicado dá `409`. |
+| `POST /auth/login` | Verifica hash e retorna JWT Bearer de 1 hora. |
+| `GET /users/me` | JWT obrigatório; retorna perfil da sessão em memória. |
+| `GET /posts?search=&sort=recent` | Leitura pública com busca full-text no servidor e ordenação `recent`/`oldest`. |
+| `GET /posts/:id` | Leitura pública do post e comentários. |
+| `POST /posts` | Publica post com sessão JWT. Thumbnail é opcional. |
+| `POST /posts/:id/likes` | Curte autenticado; chave composta mantém uma curtida por usuário/post. |
+| `DELETE /posts/:id/likes` | Remove a curtida autenticada. |
+| `POST /posts/:id/comments` | Cria comentário autenticado. |
 
-`POST /users` e `POST /auth/login` usam DTOs com `class-validator`; `class-transformer` normaliza espaços e email. O `ValidationPipe` global rejeita propriedades desconhecidas. Swagger documenta payloads, respostas e autenticação em `/api/docs`.
+`PostsService` mantém posts num `Map` do processo; cada post contém uma lista de comentários e um `Set` de IDs que curtiram. `posts.seed.ts` inicializa seis posts mockados, dois sem thumbnail. A busca por todos os termos em título, conteúdo e tags é executada no backend após normalizar acentos e caixa.
 
-`UsersService` usa um array local e `bcryptjs` para guardar hash de senha. Não há banco, ORM, persistência após reinício, recuperação de senha, refresh token ou autenticação social. JWT dura uma hora; o segredo pode vir de `JWT_SECRET`. Há uma chave local de desenvolvimento como fallback e o bootstrap recusa iniciar em produção sem `JWT_SECRET`. `.env.example` mostra as variáveis esperadas.
+Usuários continuam em array em memória. `PostsService` guarda posts em um `Map`, curtidas em `Set`s e comentários em arrays associados ao post. O seed no mesmo módulo é aplicado na inicialização e cria seis posts demonstrativos. A busca roda no backend: normaliza acentos/caixa e exige que todos os termos estejam no título, conteúdo ou tags. Reiniciar Nest apaga contas e interações e recarrega apenas os posts mockados. O JWT usa `JWT_SECRET`, fallback apenas para desenvolvimento, validade de uma hora. Em produção o bootstrap exige segredo configurado.
 
-## Dependências principais do backend
+## Configuração e dependências
 
-- `@nestjs/jwt`, `@nestjs/passport`, `passport`, `passport-jwt`: emissão/verificação de JWT e guard baseado na estratégia Passport.
-- `@nestjs/swagger`: geração do documento OpenAPI e UI Swagger.
-- `class-validator`, `class-transformer`: validação e normalização dos DTOs.
-- `@nestjs/config`: leitura da configuração/segredo do ambiente.
-- `bcryptjs`: hash e comparação de senhas; `@types/passport-jwt` fornece tipos de desenvolvimento.
+- `@nestjs/jwt`, `@nestjs/passport`, `passport`, `passport-jwt`: token e guard.
+- `@nestjs/swagger`: OpenAPI e interface em `/api/docs`.
+- `class-validator`, `class-transformer`: DTOs, validação e normalização.
+- `@nestjs/config`: segredo e configuração via ambiente.
+- `bcryptjs`: hash de senha; `@types/passport-jwt`: tipos de desenvolvimento.
+- Frontend usa `fetch` nativo, sem cliente HTTP extra. O backend não usa ORM, driver SQL ou banco de dados.
 
-## Verificação disponível
+## Seed em memória e comandos de verificação
 
-- `pnpm --filter nest-app build`: compilação Nest.
-- `pnpm --filter nest-app test:e2e`: testes HTTP para cadastro, login, rota protegida, email duplicado e acesso sem token.
-- `pnpm --filter vite-app build`: type-check e build do frontend.
-- `pnpm --filter vite-app test:a11y`: verificações automatizadas de acessibilidade das duas telas.
+`pnpm dev` inicia frontend e backend sem serviço externo. Os seis posts de demonstração são criados por `PostsService` ao iniciar; curtidas, comentários e contas permanecem apenas enquanto o processo está ativo. O CORS padrão aceita `localhost` e `127.0.0.1` nas portas `5173` e `5174`; `FRONTEND_ORIGIN` pode substituir a lista por origens separadas por vírgula.
 
-Os testes axe rodam em jsdom; essa configuração não mede de forma confiável contraste de cores no navegador real.
+- `pnpm --filter nest-app build` compila API.
+- `pnpm --filter nest-app test` executa testes unitários.
+- `pnpm --filter nest-app test:e2e` testa cadastro/login/guard via HTTP.
+- `pnpm --filter vite-app build` faz type-check e build frontend.
+- `pnpm --filter vite-app test` executa testes de componentes e acessibilidade.
+- `pnpm --filter vite-app test:a11y` executa verificações axe nas páginas de autenticação.
+
+Os testes axe usam jsdom; contraste deve ser complementado por verificação visual em navegador.

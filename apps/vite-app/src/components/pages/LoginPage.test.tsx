@@ -7,7 +7,7 @@ describe('LoginPage', () => {
     render(<LoginPage />)
 
     expect(screen.getByRole('heading', { name: 'Login' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Email ou usuário')).toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toBeInTheDocument()
     expect(screen.getByLabelText('Senha')).toHaveAttribute('type', 'password')
     expect(screen.getByRole('link', { name: 'Entrar com Github' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Entrar com Gmail' })).toBeInTheDocument()

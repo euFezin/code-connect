@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+.run-logs/
 .env
 .env.*
 !.env.example

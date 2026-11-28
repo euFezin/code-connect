@@ -15,6 +15,7 @@ type AuthFormProps = {
   showLoginOptions?: boolean
   showSocialOptions?: boolean
   forgotPasswordHref?: string | null
+  error?: string
 }
 
 export function AuthForm({
@@ -27,6 +28,7 @@ export function AuthForm({
   showLoginOptions = false,
   showSocialOptions = true,
   forgotPasswordHref,
+  error,
 }: AuthFormProps) {
   return (
     <section aria-labelledby="auth-title" className="w-full max-w-md">
@@ -38,6 +40,7 @@ export function AuthForm({
       <form className="mt-8 grid gap-5" onSubmit={onSubmit}>
         <CredentialsFields fields={fields} />
         {showLoginOptions && <LoginOptions forgotPasswordHref={forgotPasswordHref} />}
+        {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
         <PrimaryButton type="submit">
           {submitLabel}
           <span aria-hidden="true">→</span>

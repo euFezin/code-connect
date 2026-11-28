@@ -8,9 +8,9 @@ const registrationFields = [
   { id: 'password', label: 'Senha', type: 'password' as const, placeholder: '******', autoComplete: 'new-password' },
 ]
 
-type RegistrationPageProps = { onSubmit?: (event: FormEvent<HTMLFormElement>) => void }
+type RegistrationPageProps = { onSubmit?: (event: FormEvent<HTMLFormElement>) => void; error?: string }
 
-export function RegistrationPage({ onSubmit }: RegistrationPageProps) {
+export function RegistrationPage({ onSubmit, error }: RegistrationPageProps) {
   return (
     <AuthLayout bannerSrc="/IMG2_Desktop.jpg" bannerAlt="Profissional trabalhando diante de telas digitais">
       <AuthForm
@@ -19,6 +19,7 @@ export function RegistrationPage({ onSubmit }: RegistrationPageProps) {
         fields={registrationFields}
         submitLabel="Cadastrar"
         onSubmit={onSubmit}
+        error={error}
         showLoginOptions
         showSocialOptions
         forgotPasswordHref={null}
