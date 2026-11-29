@@ -4,13 +4,17 @@ Este inventário descreve o código existente. Veja [ARCHITECTURE.md](./ARCHITEC
 
 ## Frontend
 
-- Rotas selecionadas por caminho em `App.tsx`: login `/`, cadastro `/cadastro`, feed `/feed`, criação `/posts/new`, detalhe `/posts/:id`.
+- Rotas selecionadas por caminho em `App.tsx`: login `/`, cadastro `/cadastro`, feed `/feed`, criação `/posts/new`, perfil `/perfil`, Sobre nós `/sobre-nos` e detalhe `/posts/:id`.
 - Atomic Design com Tailwind. `AuthLayout` e `AuthForm` suportam formulários de login/cadastro; `FeedLayout` é compartilhado por feed, detalhe e criação; `PostCard` e `PostThumbnail` são reaproveitados.
 - `SessionProvider` mantém access token no `localStorage`, carrega `/users/me` e controla o menu Login/Sair. `apiRequest` anexa `Authorization: Bearer` quando há token.
 - Falhas de conexão são exibidas como uma mensagem de serviço indisponível; erros ao curtir e comentar também são tratados sem rejeições não capturadas.
 - Feed público, ordenação recentes/antigos e busca enviada ao backend após debounce. Não há filtragem full-text no cliente.
 - Visitantes podem ler posts/comentários. Curtidas ficam desabilitadas e formulários de comentário/publicação só aparecem para sessão autenticada.
 - Página `/posts/new` para publicação autenticada, com tags, validação de imagem, prévia local, nome e exclusão do arquivo. Após criar, abre o detalhe; a publicação também aparece em `/perfil` via `GET /posts/mine`.
+- Página pública `/sobre-nos` com missão e convite à comunidade; reaproveita `FeedLayout` e mantém os parágrafos justificados. A navegação “Sobre nós” funciona para visitantes e usuários autenticados, inclusive no menu móvel.
+- Menu lateral sticky mantém Login/Sair logo abaixo de “Sobre nós”; ícones locais representam Perfil, Login e Sair. A navegação responsiva deixa o Feed acessível a visitantes.
+- Login/cadastro têm o link “Explorar o feed sem entrar”. O feed ganhou botão de busca e filtros com tags compartilhadas em `src/lib/post-tags.ts`.
+- Publicação usa `PostTagPicker` em vez de texto livre; o usuário seleciona até oito tags do vocabulário predefinido, que também abastece os filtros do feed.
 - Thumbnail de upload (PNG/JPG/WebP, até 1 MB) é enviada como Data URL JSON e guardada no processo em memória. O parser JSON aceita corpo de até 2 MB. Não há armazenamento em disco ou banco.
 - Thumbnail ausente ou que falha ao carregar vira um placeholder ilustrado local.
 - OAuth social não está implementado. As âncoras Github/Google continuam sem fluxo de autenticação.

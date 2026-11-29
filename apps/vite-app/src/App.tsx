@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { SessionProvider, useSession } from './contexts/SessionContext'
 import { CreatePostPage } from './components/pages/CreatePostPage'
+import { AboutPage } from './components/pages/AboutPage'
 import { FeedPage } from './components/pages/FeedPage'
 import { LoginPage } from './components/pages/LoginPage'
 import { PostDetailPage } from './components/pages/PostDetailPage'
@@ -38,6 +39,7 @@ function AppRoutes() {
 
   if (isLoading) return <main className="grid min-h-screen place-items-center bg-[#030d10] text-zinc-300">Carregando…</main>
   const path = window.location.pathname
+  if (path === '/sobre-nos') return <AboutPage />
   if (path === '/feed') return <FeedPage />
   if (path === '/cadastro') return <RegistrationPage onSubmit={handleRegister} error={authError} />
   if (path === '/posts/new') return <CreatePostPage />

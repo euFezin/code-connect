@@ -58,4 +58,14 @@ O teste e2e percorre cadastro/login; testes do serviço cobrem leitura e curtida
 
 A página de perfil solicita `GET /posts/mine`, que exige JWT. A rota específica é declarada antes de `GET /posts/:id`, para que `mine` não seja interpretado como identificador de post. A criação também é protegida no backend: o redirecionamento do frontend melhora a navegação, enquanto o guard é a barreira real de autorização.
 
+## Página pública “Sobre nós”
+
+`AboutPage` não faz chamadas à API nem depende de sessão. Ela usa `FeedLayout`, que fornece a mesma navegação lateral das telas do feed e o acesso “Sobre nós” também fica disponível no menu móvel. A rota `/sobre-nos` é selecionada em `App.tsx`; não há guard, portanto visitantes também podem abrir a página. A referência visual foi adaptada com destaque tipográfico e gradiente em vez do banner, e `text-justify` aplica alinhamento justificado aos parágrafos.
+
 Não há IA dentro do produto. Para usar um assistente de programação como ferramenta de aprendizagem, peça explicações ancoradas em arquivos reais e separe estado atual de proposta. Exemplo: “Rastreie `GET /posts?search` do controller até `PostsService`; explique como os termos são normalizados e comparados, sem alterar arquivos.” Revise mudanças sugeridas e rode verificações relevantes.
+
+## Navegação pública e tags consistentes
+
+O link “Explorar o feed sem entrar” vive no `AuthLayout`, por isso aparece tanto no login quanto no cadastro sem duplicar markup. O menu de `FeedLayout` mantém Feed e Sobre nós disponíveis para visitantes em desktop e mobile. O painel lateral é sticky, e Login/Sair fica imediatamente após Sobre nós para permanecer visível durante a rolagem.
+
+`POST_TAGS` em `src/lib/post-tags.ts` é o vocabulário compartilhado entre publicação e feed. `PostTagPicker` oferece opções selecionáveis em vez de texto livre, evitando variações como `react`, `React ` e `ReactJS`; o limite de oito opções é aplicado pelo componente. No feed, os mesmos valores aparecem como filtros. Ao selecionar uma tag, o frontend envia a consulta ao backend, que continua responsável por localizar posts.

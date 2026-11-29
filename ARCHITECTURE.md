@@ -16,9 +16,9 @@ code-connect/
 
 ## Frontend
 
-`apps/vite-app/src/App.tsx` escolhe páginas com `window.location.pathname`: `/cadastro`, `/feed`, `/posts/new`, `/perfil` e `/posts/:id`; a raiz e `/login` exibem login. Não há React Router. Login/cadastro compartilham `AuthLayout` e `AuthForm`. Feed, detalhe, publicação e perfil compartilham `FeedLayout`; cartões de post e thumbnails também são reutilizados. `PostImageUploader` mostra prévia local e nome do arquivo antes do envio.
+`apps/vite-app/src/App.tsx` escolhe páginas com `window.location.pathname`: `/cadastro`, `/feed`, `/posts/new`, `/perfil`, `/sobre-nos` e `/posts/:id`; a raiz e `/login` exibem login. Não há React Router. Login/cadastro compartilham `AuthLayout` e `AuthForm`. Feed, detalhe, publicação, perfil e sobre nós compartilham `FeedLayout`; cartões de post e thumbnails também são reutilizados. `PostImageUploader` mostra prévia local e nome do arquivo antes do envio. A página sobre nós é pública e usa um destaque tipográfico com gradiente, sem o banner superior da referência.
 
-Componentes seguem Atomic Design em `src/components/{atoms,molecules,organisms,templates,pages}`. Tailwind é processado por `@tailwindcss/vite`. `SessionProvider` lê o JWT no `localStorage`, valida a sessão em `/users/me` e expõe login, cadastro e logout. `src/lib/api.ts` centraliza `fetch`, URL do servidor e cabeçalho Bearer.
+Componentes seguem Atomic Design em `src/components/{atoms,molecules,organisms,templates,pages}`. Tailwind é processado por `@tailwindcss/vite`. `SessionProvider` lê o JWT no `localStorage`, valida a sessão em `/users/me` e expõe login, cadastro e logout. `src/lib/api.ts` centraliza `fetch`, URL do servidor e cabeçalho Bearer. `src/lib/post-tags.ts` contém o vocabulário fixo de tags usado na criação e nos filtros do feed.
 
 ## Backend
 
@@ -48,3 +48,7 @@ flowchart LR
 O frontend chama a API via `fetch`; `VITE_API_URL` configura a base (padrão `http://localhost:3000`). Falhas de transporte são convertidas em uma mensagem em português orientando a verificar backend, URL e CORS; cancelamentos de busca são preservados. Feed, busca, detalhes e leitura de comentários são públicos. Publicar, listar publicações próprias, curtir e comentar enviam o token JWT e são protegidos por `JwtAuthGuard`. A página de publicação redireciona visitantes para login; o perfil carrega os posts do usuário autenticado. O menu mostra Login ou Sair conforme a sessão. CORS lê uma lista de origens separadas por vírgula de `FRONTEND_ORIGIN`; por padrão permite localhost e 127.0.0.1 nas portas `5173` e `5174`.
 
 Os links de login social ainda são apenas visuais; OAuth não foi implementado. Reiniciar a API apaga usuários, posts, comentários e curtidas. O seed restaura somente os posts mockados na próxima inicialização.
+
+## Navegação e taxonomia do feed
+
+Login e cadastro expõem “Explorar o feed sem entrar”; visitantes também encontram Feed e Sobre nós no menu responsivo. O atalho de Login/Sair fica logo abaixo de “Sobre nós” em um painel lateral sticky. O vocabulário fixo de tags fica no frontend em `src/lib/post-tags.ts`, compartilhado pelo seletor de publicação e filtros do feed. A consulta selecionada continua chegando ao serviço de busca do backend.

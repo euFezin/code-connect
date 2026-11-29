@@ -25,7 +25,12 @@ export function AuthLayout({ bannerSrc, bannerAlt, cardClassName = '', children 
             <span className="text-[#75f98a]">◉</span> code<br />connect
           </div>
         </div>
-        <div className="flex items-center justify-center py-3 md:py-0">{children}</div>
+        <div className="flex flex-col items-center justify-center gap-4 py-3 md:py-0">
+          <a href="/feed" className="w-full max-w-md text-right text-sm font-medium text-[#75f98a] hover:text-[#a5ffb1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#75f98a]">
+            Explorar o feed sem entrar <span aria-hidden="true">→</span>
+          </a>
+          {children}
+        </div>
       </div>
     </main>
   )

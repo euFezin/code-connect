@@ -5,6 +5,7 @@ import type { Post } from '../../types/feed'
 import { FeedLayout } from '../templates/FeedLayout'
 import { FeedSearch } from '../molecules/FeedSearch'
 import { PostCard } from '../molecules/PostCard'
+import { POST_TAGS } from '../../lib/post-tags'
 
 export function FeedPage() {
   const { user } = useSession()
@@ -37,7 +38,11 @@ export function FeedPage() {
     return () => abortController.abort()
   }, [search, sort, user?.id])
 
-  const tags = useMemo(() => [...new Set(posts.flatMap((post) => post.tags))].slice(0, 6), [posts])
+  const tagsInFeed = useMemo(() => new Set(posts.flatMap((post) => post.tags)), [posts])
+
+  function searchNow() {
+    setSearch(searchInput.trim())
+  }
 
   async function handleLike(post: Post) {
     if (!user) return
@@ -55,13 +60,19 @@ export function FeedPage() {
   return (
     <FeedLayout>
       <div className="mx-auto max-w-[996px]">
-        <FeedSearch value={searchInput} onChange={setSearchInput} />
-        <div className="mt-3 flex min-h-9 flex-wrap items-center gap-2">
-          {tags.map((tag) => (
-            <button key={tag} onClick={() => setSearchInput(tag)} className="rounded bg-zinc-300 px-2 py-1 text-sm text-zinc-900 hover:bg-white">{tag}</button>
+        <FeedSearch value={searchInput} onChange={setSearchInput} onSearch={searchNow} />
+        <section aria-label="Filtrar por tecnologia" className="mt-3 rounded-xl border border-white/10 bg-[#111819] p-3 sm:p-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Filtrar por tecnologia</h2>
+            {(searchInput || search) && <button className="text-sm text-[#75f98a] hover:underline" onClick={() => { setSearchInput(''); setSearch('') }}>Limpar filtros</button>}
+          </div>
+          <div className="flex flex-wrap gap-2">
+          {POST_TAGS.filter((tag) => tagsInFeed.has(tag)).map((tag) => (
+            <button key={tag} aria-pressed={searchInput.toLocaleLowerCase() === tag.toLocaleLowerCase()} onClick={() => { setSearchInput(tag); setSearch(tag) }} className={`rounded-full border px-3 py-1.5 text-sm transition ${searchInput.toLocaleLowerCase() === tag.toLocaleLowerCase() ? 'border-[#75f98a] bg-[#75f98a]/15 text-[#9cffaa]' : 'border-white/15 bg-[#171c1d] text-zinc-300 hover:border-[#75f98a]/60 hover:text-white'}`}>{tag}</button>
           ))}
-          {(searchInput || search) && <button className="ml-auto text-sm text-zinc-400 hover:text-white" onClick={() => setSearchInput('')}>Limpar tudo</button>}
-        </div>
+          </div>
+          {POST_TAGS.filter((tag) => tagsInFeed.has(tag)).length === 0 && <p className="text-sm text-zinc-500">As tags dos posts aparecerão aqui.</p>}
+        </section>
 
         <div className="mt-9 mb-5 flex justify-center gap-8">
           <button aria-pressed={sort === 'recent'} onClick={() => setSort('recent')} className={sort === 'recent' ? 'font-semibold text-[#75f98a] underline underline-offset-4' : 'text-zinc-400'}>Recentes</button>

@@ -40,6 +40,9 @@ describe('CreatePostPage', () => {
     render(<SessionProvider><CreatePostPage /></SessionProvider>)
 
     expect(await screen.findByRole('textbox', { name: 'Nome do projeto' })).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Tags' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'React' }))
+    expect(screen.getByRole('button', { name: /React/ })).toHaveAttribute('aria-pressed', 'true')
     const file = new File(['image'], 'portfolio.png', { type: 'image/png' })
     await user.upload(screen.getByLabelText(/Carregar imagem/), file)
 

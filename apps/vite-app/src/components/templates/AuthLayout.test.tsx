@@ -15,5 +15,6 @@ describe('AuthLayout', () => {
       '/banner.png',
     )
     expect(screen.getByRole('heading', { name: 'Login' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Explorar o feed sem entrar' })).toHaveAttribute('href', '/feed')
   })
 })

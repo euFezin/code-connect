@@ -4,6 +4,7 @@ import { apiRequest } from '../../lib/api'
 import type { Post } from '../../types/feed'
 import { FeedLayout } from '../templates/FeedLayout'
 import { PostImageUploader } from '../molecules/PostImageUploader'
+import { PostTagPicker } from '../molecules/PostTagPicker'
 
 function readImageAsDataUrl(file: File) {
   return new Promise<string>((resolve, reject) => {
@@ -21,7 +22,6 @@ export function CreatePostPage() {
   const { user, isLoading } = useSession()
   const formRef = useRef<HTMLFormElement>(null)
   const [image, setImage] = useState<File | null>(null)
-  const [tagInput, setTagInput] = useState('')
   const [tags, setTags] = useState<string[]>([])
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -29,19 +29,6 @@ export function CreatePostPage() {
   useEffect(() => {
     if (!isLoading && !user) window.location.replace('/login')
   }, [isLoading, user])
-
-  function addTag(value = tagInput) {
-    const tag = value.trim().replace(/,$/, '')
-    if (tag && !tags.some((current) => current.toLocaleLowerCase() === tag.toLocaleLowerCase())) {
-      if (tags.length >= 8) {
-        setError('Adicione no máximo 8 tags por publicação.')
-        setTagInput('')
-        return
-      }
-      setTags((current) => [...current, tag])
-    }
-    setTagInput('')
-  }
 
   function handleImageChange(file: File | null) {
     setError('')
@@ -76,7 +63,7 @@ export function CreatePostPage() {
         body: JSON.stringify({
           title: form.get('title'),
           content: form.get('content'),
-          tags: [...tags, ...(tagInput.trim() ? [tagInput.trim()] : [])],
+          tags,
           ...(thumbnailData ? { thumbnailData } : {}),
         }),
       })
@@ -92,7 +79,6 @@ export function CreatePostPage() {
     formRef.current?.reset()
     setImage(null)
     setTags([])
-    setTagInput('')
     setError('')
   }
 
@@ -144,39 +130,7 @@ export function CreatePostPage() {
                 />
               </label>
 
-              <div className="grid gap-2 text-sm text-zinc-200">
-                <label htmlFor="post-tag">Tags</label>
-                <input
-                  id="post-tag"
-                  className="rounded bg-zinc-400 px-4 py-3 text-base text-zinc-900 outline-none focus:ring-2 focus:ring-[#75f98a]"
-                  value={tagInput}
-                  onChange={(event) => setTagInput(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ',') {
-                      event.preventDefault()
-                      addTag()
-                    }
-                  }}
-                  placeholder="Digite uma tag e pressione Enter"
-                />
-                {tags.length > 0 && (
-                  <ul className="flex flex-wrap gap-2" aria-label="Tags adicionadas">
-                    {tags.map((tag) => (
-                      <li key={tag} className="flex items-center gap-2 rounded bg-zinc-300 px-2 py-1 text-zinc-900">
-                        {tag}
-                        <button
-                          type="button"
-                          aria-label={`Remover tag ${tag}`}
-                          onClick={() => setTags((current) => current.filter((item) => item !== tag))}
-                          className="font-bold hover:text-rose-700"
-                        >
-                          ×
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              <PostTagPicker selectedTags={tags} onChange={setTags} />
 
               {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
 
